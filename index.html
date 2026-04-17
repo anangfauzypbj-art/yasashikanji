@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanji Master - Belajar Kanji Dasar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .kanji-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- Header / Navigasi -->
+    <nav class="bg-indigo-600 text-white p-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tight">KanjiMaster <span class="text-indigo-200">N5</span></h1>
+            <div class="space-x-4 text-sm font-medium">
+                <button onclick="showSection('learn')" class="hover:text-indigo-200 transition">Belajar</button>
+                <button onclick="showSection('quiz')" class="hover:text-indigo-200 transition">Kuis</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto p-6">
+        
+        <!-- SECTION: BELAJAR -->
+        <section id="learn-section" class="space-y-6">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Daftar Kanji N5</h2>
+                <p class="text-slate-500">Pelajari arti, bacaan Onyomi (Cina), dan Kunyomi (Jepang).</p>
+            </div>
+
+            <div id="kanji-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Kanji cards will be injected here -->
+            </div>
+        </section>
+
+        <!-- SECTION: KUIS -->
+        <section id="quiz-section" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-8 card-shadow text-center">
+                <div id="quiz-intro">
+                    <h2 class="text-2xl font-bold mb-4">Siap untuk Tes?</h2>
+                    <p class="mb-6 text-slate-600">Kami akan menguji kemampuanmu menebak arti dari Kanji yang sudah dipelajari.</p>
+                    <button onclick="startQuiz()" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-indigo-700 transition transform hover:scale-105">
+                        Mulai Kuis
+                    </button>
+                </div>
+
+                <div id="quiz-container" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="quiz-progress" class="text-sm font-semibold text-slate-400">Soal 1/10</span>
+                        <span id="quiz-score" class="text-sm font-semibold text-indigo-600">Skor: 0</span>
+                    </div>
+                    
+                    <div id="question-box" class="mb-8">
+                        <div id="quiz-kanji" class="kanji-font text-8xl font-bold text-slate-900 mb-4 bg-slate-50 py-10 rounded-xl">一</div>
+                        <p class="text-lg text-slate-500">Apa arti dari kanji di atas?</p>
+                    </div>
+
+                    <div id="options-grid" class="grid grid-cols-2 gap-4">
+                        <!-- Options buttons will be injected here -->
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="hidden">
+                    <h2 class="text-3xl font-bold mb-2 text-indigo-600">Kuis Selesai!</h2>
+                    <p id="final-score-text" class="text-xl mb-6 font-medium text-slate-700"></p>
+                    <button onclick="resetQuiz()" class="bg-slate-200 text-slate-800 px-8 py-3 rounded-full font-semibold hover:bg-slate-300 transition">
+                        Coba Lagi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 p-8 text-center text-slate-400 text-sm">
+        <p>&copy; 2024 Kanji Master App. Dibuat untuk pemula Bahasa Jepang.</p>
+    </footer>
+
+    <script>
+        // Data Kanji N5 (Sampel)
+        const kanjiData = [
+            { kanji: "一", meaning: "Satu", onyomi: "ICHI", kunyomi: "hito-tsu" },
+            { kanji: "二", meaning: "Dua", onyomi: "NI", kunyomi: "futa-tsu" },
+            { kanji: "三", meaning: "Tiga", onyomi: "SAN", kunyomi: "mit-tsu" },
+            { kanji: "四", meaning: "Empat", onyomi: "SHI", kunyomi: "yon / yot-tsu" },
+            { kanji: "五", meaning: "Lima", onyomi: "GO", kunyomi: "itsu-tsu" },
+            { kanji: "六", meaning: "Enam", onyomi: "ROKU", kunyomi: "mut-tsu" },
+            { kanji: "七", meaning: "Tujuh", onyomi: "SHICHI", kunyomi: "nana-tsu" },
+            { kanji: "八", meaning: "Delapan", onyomi: "HACHI", kunyomi: "yat-tsu" },
+            { kanji: "九", meaning: "Sembilan", onyomi: "KYUU", kunyomi: "kokono-tsu" },
+            { kanji: "十", meaning: "Sepuluh", onyomi: "JUU", kunyomi: "too" },
+            { kanji: "日", meaning: "Matahari / Hari", onyomi: "NICHI", kunyomi: "hi / bi" },
+            { kanji: "月", meaning: "Bulan", onyomi: "GETSU", kunyomi: "tsuki" },
+            { kanji: "火", meaning: "Api", onyomi: "KA", kunyomi: "hi" },
+            { kanji: "水", meaning: "Air", onyomi: "SUI", kunyomi: "mizu" },
+            { kanji: "木", meaning: "Pohon", onyomi: "MOKU", kunyomi: "ki" },
+            { kanji: "金", meaning: "Emas / Uang", onyomi: "KIN", kunyomi: "kane" },
+            { kanji: "土", meaning: "Tanah", onyomi: "DO", kunyomi: "tsuchi" },
+            { kanji: "山", meaning: "Gunung", onyomi: "SAN", kunyomi: "yama" }
+        ];
+
+        // UI State
+        let currentQuizIndex = 0;
+        let score = 0;
+        let quizPool = [];
+
+        // Inisialisasi Website
+        window.onload = () => {
+            renderKanjiList();
+        };
+
+        // Navigasi Section
+        function showSection(section) {
+            const learn = document.getElementById('learn-section');
+            const quiz = document.getElementById('quiz-section');
+            
+            if (section === 'learn') {
+                learn.classList.remove('hidden');
+                quiz.classList.add('hidden');
+            } else {
+                learn.classList.add('hidden');
+                quiz.classList.remove('hidden');
+            }
+        }
+
+        // Render List Kanji
+        function renderKanjiList() {
+            const grid = document.getElementById('kanji-grid');
+            grid.innerHTML = kanjiData.map(item => `
+                <div class="bg-white p-6 rounded-2xl card-shadow border border-slate-100 hover:border-indigo-300 transition-colors group">
+                    <div class="kanji-font text-6xl text-center mb-4 text-slate-800 group-hover:text-indigo-600 transition-colors">
+                        ${item.kanji}
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-center font-bold text-xl text-slate-900 border-b pb-2 mb-2">${item.meaning}</p>
+                        <div class="text-xs text-slate-500">
+                            <span class="font-bold text-indigo-500">Onyomi:</span> ${item.onyomi}
+                        </div>
+                        <div class="text-xs text-slate-500">
+                            <span class="font-bold text-teal-500">Kunyomi:</span> ${item.kunyomi}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Logika Kuis
+        function startQuiz() {
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            
+            // Acak urutan kanji untuk kuis
+            quizPool = [...kanjiData].sort(() => Math.random() - 0.5).slice(0, 10);
+            currentQuizIndex = 0;
+            score = 0;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const currentItem = quizPool[currentQuizIndex];
+            const kanjiDisplay = document.getElementById('quiz-kanji');
+            const progress = document.getElementById('quiz-progress');
+            const scoreDisplay = document.getElementById('quiz-score');
+            const optionsGrid = document.getElementById('options-grid');
+
+            progress.innerText = `Soal ${currentQuizIndex + 1}/${quizPool.length}`;
+            scoreDisplay.innerText = `Skor: ${score}`;
+            kanjiDisplay.innerText = currentItem.kanji;
+
+            // Buat pilihan jawaban (1 benar, 3 salah)
+            const correct = currentItem.meaning;
+            const wrongs = kanjiData
+                .filter(k => k.meaning !== correct)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(k => k.meaning);
+            
+            const options = [correct, ...wrongs].sort(() => Math.random() - 0.5);
+
+            optionsGrid.innerHTML = options.map(opt => `
+                <button onclick="checkAnswer('${opt}', '${correct}')" 
+                    class="p-4 bg-slate-50 border-2 border-slate-200 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition font-medium">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function checkAnswer(selected, correct) {
+            if (selected === correct) {
+                score += 10;
+            }
+
+            currentQuizIndex++;
+            if (currentQuizIndex < quizPool.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('final-score-text').innerText = `Kamu berhasil mendapatkan skor ${score} dari 100!`;
+        }
+
+        function resetQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
